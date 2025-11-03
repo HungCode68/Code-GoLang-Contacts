@@ -1,0 +1,306 @@
+openapi: 3.0.4
+info:
+  title: Contacts API Document
+  description: |-
+    Danh sách các Endpoint trong hệ thống quản lý danh bạ gồm:
+      1. http:localhost:8081/contacts -            (GetAllContacts)
+
+      2. http:localhost:8081/contact/{id} -        (GetContactById)
+      3. http:localhost:8081/contact/create -      (CreateContact)
+      4. http:localhost:8081/contact/update/{id} - (UpdateContact)
+      5. http:localhost:8081/contact/delete   -    (DeleteAllContacts)
+      6. http:localhost:8081/contact/delete/{id}   (DeleteContactById)
+      7. http:localhost:8081/contact/delete-multi  (DeleteMultiContacts)
+  version: 1.0.12
+tags:
+  - name: Contacts
+
+paths: 
+  /contacts:
+    get:
+      tags:
+        - Contacts
+      summary: Lấy toàn bộ dữ liệu danh bạ
+      operationId: Lấy dữ liệu danh bạ
+      responses:
+        '200':
+          description: successful operation
+          content: 
+            application/json:
+              schema:
+                type: array 
+                items:
+                  $ref: "#/components/schemas/Contact" 
+              example: 
+                - Id: 1
+                  Name: Nguyễn Văn A
+                  Phonenumber: 0987654321
+                  Note:
+                    String: "Đồng nghiệp cũ"
+                    Valid: true
+                - Id: 2
+                  Name: Trần Thị B
+                  Phonenumber: 0123456789
+                  Note:
+                    String: "khách hàng"
+                    Valid: true
+                - Id: 3
+                  Name: hungcode68
+                  Phonenumber: 0123456789
+                  Note:
+                    String: ""
+                    Valid: false
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error" 
+              example:
+                code: 500
+                message: "Internal Server Error"
+
+  /contact/{id}:
+    get: 
+      tags:
+        - Contacts
+      summary: Tìm kiếm danh bạ bằng id
+      operationId: GetContactById
+      parameters:
+        - name: Id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+        '400':
+          description: Invalid ID supplied
+        '404':
+          description: Contact not found
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /contact/create:
+    post:
+      tags:
+        - Contacts
+      summary: Thêm mới danh bạ.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateContact'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+        '400':
+          description: Invalid input
+        '422':
+          description: Validation exception
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /contact/update/{id}:
+    put:
+      tags:
+        - Contacts
+      summary: Cập nhật danh bạ.
+      parameters:
+        - name: Id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        description: Update an existent user in the store
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactUpdate'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+        '400':
+          description: bad request
+        '404':
+          description: contact not found
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /contact/delete/{id}:
+    delete: 
+      tags:
+        - Contacts
+      summary: Xóa danh bạ bằng Id.
+      parameters:
+        - name: Id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Contact deleted
+        '400':
+          description: Invalid ID supplied
+        '404':
+          description: Contact not found
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /contact/delete:
+    delete:
+      tags:
+        - Contacts
+      summary: Xóa toàn bộ danh bạ.
+      responses:
+        '200':
+          description: Contact deleted
+        '400':
+          description: Bad Request
+        '404':
+          description: Contact not found
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /contact/delete-multi:
+    delete:
+      tags:
+        - Contacts
+      summary: Xóa nhiều Contact theo danh sách Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: integer
+                example: 1
+            example: [1, 2, 3]
+      responses:
+        '200':
+          description: Contacts delete successful
+        '400':
+          description: Request body not valid
+        '404':
+          description: Contact not found
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Contact: 
+      type: object
+      required:
+        - Id
+        - Name
+        - Phonenumber
+      properties:
+        Id: 
+          type: integer
+          format: int64
+          example: 10
+        Name:
+          type: string
+          example: hungcode68
+        Phonenumber:
+          type: string
+          example: 0123456789
+        Note:
+          type: object
+          properties:
+            String:
+              type: string
+              example: "abc"
+            Valid:
+              type: boolean
+              example: true
+    CreateContact:
+      type: object
+      required:
+        - Name
+        - Phonenumber
+      properties:
+        Name:
+          type: string
+          example: HungCode68
+        Phonenumber:
+          type: string
+          example: 0912345678
+        Note:
+          type: object
+          properties:
+            String:
+              type: string
+              example: "Coder"
+            Valid:
+              type: boolean
+              example: true
+    ContactUpdate:
+      type: object
+      required:
+        - Name
+        - Phonenumber
+      properties:
+        Name:
+          type: string
+          example: HungCode68
+        Phonenumber:
+          type: string
+          example: 0912345678
+        Note:
+          type: object
+          properties:
+            String:
+              type: string
+              example: "Coder"
+            Valid:
+              type: boolean
+              example: true
+    Error: 
+      type: object
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
